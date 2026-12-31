@@ -20,3 +20,12 @@ PowerShell: `Get-Content fixture.json -Raw | node civil-date-label-check.mjs`. O
 Use this only where the semantic value is a UTC calendar date rather than a moment in time or a date belonging to a different domain time zone. It tests formatting options, not application HTML, date parsing elsewhere, or a site build. It uses the runtime's ICU implementation, not external dependencies.
 
 `node --test` tests actual Intl formatting, child Node processes with distinct `TZ` values, leap/year boundaries, invalid options and CLI behavior. Node 20+ with ICU timezone support.
+
+## Check the actual application formatter
+For a custom formatter that should preserve ISO civil dates (for example strftime %Y-%m-%d), collect the application's rendered labels under distinct process time zones and pass their observations without running the application inside this utility:
+```json
+{"dates":["2024-01-01"],"zones":["America/New_York"],"observed":[{"date":"2024-01-01","zone":"America/New_York","label":"2023-12-31"}]}
+```
+The same CLI returns exit 1 and identifies the shifted label; missing matrix cells fail and duplicate or unexpected cells exit 2. This contract only applies to date-only inputs expected to stay YYYY-MM-DD; it intentionally does not redefine timestamps or locale-specific patterns.
+
+The local-getter fixture models [Facetviz #7](https://github.com/facetviz/facetviz/issues/7), with four date inputs, actual Node child processes in four time zones, eight mismatches and sixteen stable controls. No rendering library or calendar chart is executed.
